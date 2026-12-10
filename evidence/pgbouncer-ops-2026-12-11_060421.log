@@ -1,0 +1,65 @@
+=== PgBouncer PAUSE / RELOAD / RESUME ===
+[2026-12-11 06:04:21] Beban baca 20 detik lewat PgBouncer (simulasi aplikasi)
+[2026-12-11 06:04:25] PAUSE bench_db  -- tunggu transaksi selesai, tahan request baru
+PAUSE
+  database  |    user     | cl_active | cl_waiting | cl_active_cancel_req | cl_waiting_cancel_req | sv_active | sv_active_cancel | sv_being_canceled | sv_idle | sv_used | sv_tested | sv_login | maxwait | maxwait_us |  pool_mode  | load_balance_hosts 
+------------+-------------+-----------+------------+----------------------+-----------------------+-----------+------------------+-------------------+---------+---------+-----------+----------+---------+------------+-------------+--------------------
+ bench_db   | postgres    |         0 |         10 |                    0 |                     0 |         0 |                0 |                 0 |       0 |       0 |         0 |        0 |       0 |      98297 | transaction | 
+[2026-12-11 06:04:25] Restart PostgreSQL (maintenance) selagi client ditahan PgBouncer
+ Container belajar-sesi11-postgres-1 Restarting 
+ Container belajar-sesi11-postgres-1 Started 
+[2026-12-11 06:04:26] RELOAD  -- baca ulang pgbouncer.ini (mis. host primary baru setelah failover)
+RELOAD
+[2026-12-11 06:04:26] RESUME bench_db -- client yang tertahan diproses
+RESUME
+pgbench (19.0)
+starting vacuum...end.
+progress: 2.0 s, 65350.5 tps, lat 0.148 ms stddev 0.045, 0 failed
+progress: 4.0 s, 66022.9 tps, lat 0.149 ms stddev 0.040, 0 failed
+progress: 6.0 s, 356.3 tps, lat 0.185 ms stddev 0.065, 0 failed
+progress: 8.0 s, 28977.2 tps, lat 0.687 ms stddev 40.610, 0 failed
+progress: 10.0 s, 62565.4 tps, lat 0.157 ms stddev 0.038, 0 failed
+progress: 12.0 s, 64963.1 tps, lat 0.151 ms stddev 0.037, 0 failed
+progress: 14.0 s, 64756.4 tps, lat 0.152 ms stddev 0.039, 0 failed
+progress: 16.0 s, 64012.6 tps, lat 0.154 ms stddev 0.031, 0 failed
+progress: 18.0 s, 67254.0 tps, lat 0.146 ms stddev 0.033, 0 failed
+progress: 20.0 s, 66132.6 tps, lat 0.149 ms stddev 0.036, 0 failed
+transaction type: <builtin: select only>
+scaling factor: 10
+query mode: simple
+number of clients: 10
+number of threads: 2
+maximum number of tries: 1
+duration: 20 s
+number of transactions actually processed: 1100680
+number of failed transactions: 0 (0.000%)
+latency average = 0.179 ms
+latency stddev = 9.310 ms
+initial connection time = 28.859 ms
+tps = 55111.931026 (without initial connection time)
+
+[2026-12-11 06:04:41] SHOW LISTS / SHOW VERSION:
+     list      | items 
+---------------+-------
+ databases     |     4
+ users         |     7
+ peers         |     0
+ pools         |     3
+ peer_pools    |     0
+ free_clients  |   397
+ used_clients  |     3
+ login_clients |     0
+ free_servers  |    35
+ used_servers  |    15
+ dns_names     |     1
+ dns_zones     |     0
+ dns_queries   |   -40
+ dns_pending   |     0
+(14 rows)
+
+     version      
+------------------
+ PgBouncer 1.26.1
+(1 row)
+
+[2026-12-11 06:04:41] Perhatikan: 'failed' = 0 -> aplikasi tidak menerima error; hanya latency naik saat PAUSE.

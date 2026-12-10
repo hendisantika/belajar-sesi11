@@ -6,6 +6,8 @@
 #   postgres-restore  instance uji restore terisolasi -> localhost:5434 (profile "restore")
 #
 # Port host bisa diganti lewat .env (PG_PRIMARY_PORT, PG_REPLICA_PORT, PGBOUNCER_PORT, PG_RESTORE_PORT).
+# PostgreSQL 18+: volume di-mount ke /var/lib/postgresql (PGDATA = /var/lib/postgresql/19/docker),
+# bukan lagi /var/lib/postgresql/data -> upgrade major cukup ganti image + pg_upgrade --link.
 # Jalankan lewat ./scripts/lab-up.sh (userlist.txt PgBouncer dibuat otomatis dari pg_authid).
 
 x-pg-secrets: &pg-secrets
@@ -20,7 +22,7 @@ x-pg-secrets: &pg-secrets
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine3.24
     environment:
       <<: *pg-secrets
       PGPASSWORD: ${PG_ADMIN_PASS}
@@ -34,7 +36,7 @@ services:
     # diubah dengan ALTER SYSTEM lewat ./scripts/replication-mode.sh (-c menimpa ALTER SYSTEM).
     ports: [ "${PG_PRIMARY_PORT:-5432}:5432" ]
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
       - ./db/primary:/docker-entrypoint-initdb.d:ro
       - ./sql:/sql:ro
       - ./backups:/backups
@@ -45,7 +47,7 @@ services:
       retries: 30
 
   postgres-replica:
-    image: postgres:16-alpine
+    image: postgres:19-alpine3.24
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -61,7 +63,7 @@ services:
                "-c", "shared_preload_libraries=pg_stat_statements" ]
     ports: [ "${PG_REPLICA_PORT:-5433}:5432" ]
     volumes:
-      - pgdata-replica:/var/lib/postgresql/data
+      - pgdata-replica:/var/lib/postgresql
       - ./db/replica:/replica:ro
       - ./sql:/sql:ro
     healthcheck:
@@ -83,7 +85,7 @@ services:
 
   # Instance kosong & terisolasi untuk uji restore (bukan production!)
   postgres-restore:
-    image: postgres:16-alpine
+    image: postgres:19-alpine3.24
     profiles: [ "restore" ]
     environment:
       POSTGRES_PASSWORD: ${PG_ADMIN_PASS}
@@ -92,7 +94,7 @@ services:
     volumes:
       - ./backups:/backups:ro
       - ./sql:/sql:ro
-    tmpfs: [ "/var/lib/postgresql/data" ]   # sekali pakai
+    tmpfs: [ "/var/lib/postgresql" ]   # sekali pakai
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U postgres" ]
       interval: 2s

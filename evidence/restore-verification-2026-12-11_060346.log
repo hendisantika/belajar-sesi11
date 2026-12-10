@@ -1,19 +1,19 @@
 === Backup-Restore Verification Log ===
-[2026-12-11 05:48:21] Dump      : journal_db_2026-12-11_054820.dump
-[2026-12-11 05:48:21] Target    : postgres-restore (localhost:15434) - instance uji terisolasi
-journal_db_2026-12-11_054820.dump: OK
-[2026-12-11 05:48:21] Checksum file dump OK
-[2026-12-11 05:48:21] 1. Start instance uji kosong
+[2026-12-11 06:03:46] Dump      : journal_db_2026-12-11_060346.dump
+[2026-12-11 06:03:46] Target    : postgres-restore (localhost:15434) - instance uji terisolasi
+journal_db_2026-12-11_060346.dump: OK
+[2026-12-11 06:03:46] Checksum file dump OK
+[2026-12-11 06:03:46] 1. Start instance uji kosong
  Container belajar-sesi11-postgres-restore-1 Creating 
  Container belajar-sesi11-postgres-restore-1 Created 
  Container belajar-sesi11-postgres-restore-1 Starting 
  Container belajar-sesi11-postgres-restore-1 Started 
  Container belajar-sesi11-postgres-restore-1 Waiting 
  Container belajar-sesi11-postgres-restore-1 Healthy 
-[2026-12-11 05:48:24] 2. Restore globals (role) - error 'already exists' untuk role postgres wajar
-[2026-12-11 05:48:24] 3. createdb + pg_restore -j 4
-[2026-12-11 05:48:24]    pg_restore exit code: 0 ; durasi restore: 3 detik (komponen RTO)
-[2026-12-11 05:48:24] 4. Verifikasi (jumlah, total, checksum)
+[2026-12-11 06:03:49] 2. Restore globals (role) - error 'already exists' untuk role postgres wajar
+[2026-12-11 06:03:49] 3. createdb + pg_restore -j 4
+[2026-12-11 06:03:49]    pg_restore exit code: 0 ; durasi restore: 3 detik (komponen RTO)
+[2026-12-11 06:03:49] 4. Verifikasi (jumlah, total, checksum)
 
 item           | sumber (manifest)                  | hasil restore                      | status
 ---------------+------------------------------------+------------------------------------+-------
@@ -24,7 +24,7 @@ total_debit    | 254250000.00                       | 254250000.00              
 total_credit   | 254250000.00                       | 254250000.00                       | OK
 ledger_md5     | 6c4f8d804904b56d1b593eb04eca4a76   | 6c4f8d804904b56d1b593eb04eca4a76   | OK
 
-[2026-12-11 05:48:24] total_debit = total_credit (254250000.00) -> neraca seimbang
+[2026-12-11 06:03:49] total_debit = total_credit (254250000.00) -> neraca seimbang
 
-[2026-12-11 05:48:24] HASIL: PASS - restore terverifikasi
-[2026-12-11 05:48:24] Instance uji dihapus (pakai --keep untuk membiarkannya hidup di :15434)
+[2026-12-11 06:03:50] HASIL: PASS - restore terverifikasi
+[2026-12-11 06:03:50] Instance uji dihapus (pakai --keep untuk membiarkannya hidup di :15434)

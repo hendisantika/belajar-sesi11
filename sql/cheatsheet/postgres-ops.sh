@@ -8,7 +8,7 @@ pg_restore -d journal_restore journal_db_2026-11-06.dump
 
 # Streaming replication: siapkan replica dari primary
 pg_basebackup -h 10.0.0.21 -U replicator \
-    -D /var/lib/postgresql/16/main -R -X stream -P
+    -D /var/lib/postgresql/19/main -R -X stream -P
 
 # Cek status replikasi di primary
 psql -c "select client_addr, state, replay_lag

@@ -1,0 +1,43 @@
+=== Synchronous vs Asynchronous Replication ===
+
+[2026-12-11 06:04:42] 1. ASYNC: latency tulis
+      latency average = 0.530 ms
+      tps = 7551.509391 (without initial connection time)
+
+[2026-12-11 06:04:53] 2. SYNC: latency tulis (commit menunggu konfirmasi replica1)
+      [2026-12-11 06:04:53] synchronous_standby_names = 'FIRST 1 (replica1)'
+       application_name |   state   | sync_state 
+      ------------------+-----------+------------
+       replica1         | streaming | sync
+      (1 row)
+      
+      latency average = 0.593 ms
+      tps = 6741.629004 (without initial connection time)
+
+[2026-12-11 06:05:04] 3. SYNC + replica mati: COMMIT TERTAHAN (statement_timeout pun tidak menolong)
+ Container belajar-sesi11-postgres-replica-1 Stopping 
+ Container belajar-sesi11-postgres-replica-1 Stopped 
+      Sesi yang menunggu konfirmasi replica (wait_event = SyncRep):
+       pid | wait_event_type | wait_event |    menunggu    |                       query                        
+      -----+-----------------+------------+----------------+----------------------------------------------------
+       234 | IPC             | SyncRep    | 00:00:03.11181 | INSERT INTO replication_probe(note) VALUES ('sync 
+      (1 row)
+      
+      Batalkan tunggunya (pg_cancel_backend) agar demo lanjut:
+      WARNING:  canceling wait for synchronous replication due to user request
+      DETAIL:  The transaction has already committed locally, but might not have been replicated to the standby.
+      INSERT 0 1
+      -> commit lokal SUDAH terjadi tetapi belum ada di replica; tanpa cancel aplikasi akan 'hang'.
+ Container belajar-sesi11-postgres-1 Waiting 
+ Container belajar-sesi11-postgres-1 Healthy 
+ Container belajar-sesi11-postgres-replica-1 Starting 
+ Container belajar-sesi11-postgres-replica-1 Started 
+
+[2026-12-11 06:05:13] 4. ASYNC: stale read di replica (replay dijeda untuk mensimulasikan lag)
+      primary: 2 baris | replica: 1 baris  -> replica STALE
+      replay dijeda = true, WAL diterima tapi belum di-replay = 200 bytes
+      setelah replay dilanjutkan: replica 2 baris
+
+[2026-12-11 06:05:17] Ringkasan: sync -> RPO ~0 tapi latency tulis lebih tinggi & tulis tertahan bila replica bermasalah;
+[2026-12-11 06:05:17]            async -> latency rendah tapi transaksi terakhir bisa hilang saat failover & ada stale read.
+[2026-12-11 06:05:17] Batas read replica: laporan boleh dari replica (tampilkan data_as_of); validasi posting / cek saldo WAJIB ke primary.

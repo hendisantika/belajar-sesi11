@@ -1,4 +1,4 @@
-=== Least Privilege Check (2026-12-11 05:48:19) ===
+=== Least Privilege Check (2026-12-11 06:03:45) ===
 stat | role         | expect | kasus                                                      | output
 PASS | app_journal  | ok     | SELECT akun                                                | 9
 PASS | app_journal  | ok     | INSERT jurnal (di-rollback)                                | 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Sistem | Sistem akuntansi: `journal-service`, `auth-service` → PgBouncer → PostgreSQL 16 |
+| Sistem | Sistem akuntansi: `journal-service`, `auth-service` → PgBouncer → PostgreSQL 19 |
 | Database | `journal_db` (ledger), `auth_db` |
 | Pemilik | Tim Platform / DBA on-call |
 | Terakhir diuji | lihat `evidence/restore-verification-*.log` terbaru |

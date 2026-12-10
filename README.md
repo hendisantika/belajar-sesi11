@@ -9,7 +9,7 @@ Role least privilege, backup/restore dan verifikasinya, streaming replication (s
 
 | Path | Isi |
 |---|---|
-| `compose.yaml` | PostgreSQL 16 primary (:5432) + replica streaming (:5433) + PgBouncer (:6432) + instance uji restore (:5434, profile `restore`) |
+| `compose.yaml` | PostgreSQL 19 (alpine3.24) primary (:5432) + replica streaming (:5433) + PgBouncer (:6432) + instance uji restore (:5434, profile `restore`) |
 | `db/primary/00-init-cluster.sh` | role least privilege, database, slot replikasi, `pg_hba` replikasi |
 | `db/replica/entrypoint-replica.sh` | `pg_basebackup -R -X stream -S replica1` lalu start hot standby |
 | `pgbouncer/pgbouncer.ini` | transaction mode, 500 client, 20 koneksi server per pool, prepared statement |
