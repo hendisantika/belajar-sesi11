@@ -13,7 +13,7 @@ Role least privilege, backup/restore dan verifikasinya, streaming replication (s
 | `db/primary/00-init-cluster.sh` | role least privilege, database, slot replikasi, `pg_hba` replikasi |
 | `db/replica/entrypoint-replica.sh` | `pg_basebackup -R -X stream -S replica1` lalu start hot standby |
 | `pgbouncer/pgbouncer.ini` | transaction mode, 500 client, 20 koneksi server per pool, prepared statement |
-| `journal-service/` | Spring Boot 4.2 (Java 27): datasource → PgBouncer :6432, Flyway → :5432, laporan → replica :5433 |
+| `journal-service/` | Spring Boot 4.2 (Java 25 LTS): datasource → PgBouncer :6432, Flyway → :5432, laporan → replica :5433 |
 | `scripts/` | lab-up, backup, restore-verify, check-privileges, pgbench-demo, pgbouncer-ops, demo-sync-async, replication-status/mode |
 | `sql/verify-restore.sql` | jumlah akun, jurnal, total debit/kredit, checksum ledger |
 | `sql/cheatsheet/` | PostgreSQL cheat sheet 1–8 |
@@ -23,7 +23,7 @@ Role least privilege, backup/restore dan verifikasinya, streaming replication (s
 
 ## Menjalankan
 
-Prasyarat: Docker, Java 27, Maven.
+Prasyarat: Docker, Java 25 (LTS), Maven.
 
 Konvensi migrasi Flyway: `Vx_DDMMYYYY_HHMM__description.sql` (contoh `V20_11122026_0531__db_roles.sql`).
 
