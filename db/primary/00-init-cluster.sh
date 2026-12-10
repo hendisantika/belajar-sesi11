@@ -1,7 +1,7 @@
 #!/bin/sh
 # Dijalankan SEKALI oleh docker-entrypoint saat volume primary masih kosong.
 # Role (objek level cluster) dibuat di sini oleh superuser; hak per tabel diatur
-# oleh migrasi Flyway V20__db_roles.sql yang dijalankan role owner terpisah (flyway_owner).
+# oleh migrasi Flyway V20_11122026_0531__db_roles.sql yang dijalankan role owner terpisah (flyway_owner).
 set -eu
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
@@ -17,7 +17,7 @@ SET password_encryption = 'scram-sha-256';
 -- Owner skema & migrasi (Flyway). Bukan superuser.
 CREATE ROLE flyway_owner LOGIN PASSWORD :'flyway_owner_pass';
 
--- Satu role per service, hanya DML (hak detail diberikan di V20__db_roles.sql)
+-- Satu role per service, hanya DML (hak detail diberikan di V20_11122026_0531__db_roles.sql)
 CREATE ROLE app_journal LOGIN PASSWORD :'app_journal_pass' CONNECTION LIMIT 50;
 CREATE ROLE app_auth    LOGIN PASSWORD :'app_auth_pass'    CONNECTION LIMIT 50;
 

@@ -15,7 +15,7 @@ Identitas terpisah per orang & per service; role berisi kumpulan permission; tid
 | `pgbouncer_admin`, `pgbouncer_stats` | **tidak** (NOLOGIN) | hanya console admin PgBouncer | operator |
 
 - Role dibuat superuser di `db/primary/00-init-cluster.sh` (CREATE ROLE = objek level cluster).
-- Grant per tabel di migrasi `journal-service/src/main/resources/db/migration/V20__db_roles.sql` (dijalankan `flyway_owner`).
+- Grant per tabel di migrasi `journal-service/src/main/resources/db/migration/V20_11122026_0531__db_roles.sql` (dijalankan `flyway_owner`).
 - `ALTER DEFAULT PRIVILEGES FOR ROLE flyway_owner` → tabel baru dari migrasi otomatis mendapat hak yang benar.
 - `REVOKE ALL ON DATABASE ... FROM PUBLIC` + `GRANT CONNECT` eksplisit.
 

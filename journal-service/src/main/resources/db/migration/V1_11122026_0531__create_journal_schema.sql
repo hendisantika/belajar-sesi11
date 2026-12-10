@@ -17,7 +17,7 @@ CREATE TABLE journal_entry (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Ledger append-only: role aplikasi tidak punya UPDATE/DELETE (lihat V20__db_roles.sql).
+-- Ledger append-only: role aplikasi tidak punya UPDATE/DELETE (lihat V20_11122026_0531__db_roles.sql).
 -- Koreksi dilakukan dengan jurnal balik, bukan mengubah baris lama.
 CREATE TABLE ledger_entry (
     id               BIGSERIAL PRIMARY KEY,

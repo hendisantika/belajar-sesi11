@@ -1,6 +1,6 @@
 -- Cheat Sheet 7: Role & Hak Akses
 -- ALTER DEFAULT PRIVILEGES agar tabel baru dari migrasi otomatis mendapat hak yang benar.
--- (Di lab: role dibuat di db/primary/00-init-cluster.sh, grant di Flyway V20__db_roles.sql)
+-- (Di lab: role dibuat di db/primary/00-init-cluster.sh, grant di Flyway V20_11122026_0531__db_roles.sql)
 
 -- Role aplikasi dengan password (SCRAM)
 SET password_encryption = 'scram-sha-256';

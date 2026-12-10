@@ -16,7 +16,7 @@
     <description>Sesi 11 - journal-service via PgBouncer, Flyway langsung ke PostgreSQL, laporan dari read replica</description>
 
     <properties>
-        <java.version>25</java.version>
+        <java.version>27</java.version>
     </properties>
 
     <dependencies>
