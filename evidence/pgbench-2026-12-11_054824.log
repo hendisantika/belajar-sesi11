@@ -1,0 +1,33 @@
+=== pgbench: 300 client, 30s ===
+[2026-12-11 05:48:24] Siapkan data uji pgbench (sekali) di bench_db
+dropping old tables...
+NOTICE:  table "pgbench_accounts" does not exist, skipping
+NOTICE:  table "pgbench_branches" does not exist, skipping
+NOTICE:  table "pgbench_history" does not exist, skipping
+NOTICE:  table "pgbench_tellers" does not exist, skipping
+creating tables...
+generating data (client-side)...
+1000000 of 1000000 tuples (100%) done (elapsed 0.33 s, remaining 0.00 s)
+vacuuming...
+creating primary keys...
+done in 0.63 s (drop tables 0.00 s, create tables 0.00 s, client-side generate 0.45 s, vacuum 0.05 s, primary keys 0.13 s).
+
+[2026-12-11 05:48:25] A. 300 client LANGSUNG ke PostgreSQL :5432 (max_connections=100)
+pgbench: error: connection to server at "localhost" (::1), port 5432 failed: FATAL:  sorry, too many clients already
+pgbench: error: could not create connection for client 173
+   -> diharapkan: FATAL: sorry, too many clients already
+
+[2026-12-11 05:48:25] B. 300 client lewat PgBouncer :6432 (default_pool_size=20)
+[2026-12-11 05:48:35]    SHOW POOLS selama B berjalan (cl_active/cl_waiting tinggi, sv_active <= 20 + reserve):
+  database  |    user     | cl_active | cl_waiting | cl_active_cancel_req | cl_waiting_cancel_req | sv_active | sv_active_cancel | sv_being_canceled | sv_idle | sv_used | sv_tested | sv_login | maxwait | maxwait_us |  pool_mode  | load_balance_hosts 
+------------+-------------+-----------+------------+----------------------+-----------------------+-----------+------------------+-------------------+---------+---------+-----------+----------+---------+------------+-------------+--------------------
+ bench_db   | postgres    |        21 |        279 |                    0 |                     0 |        20 |                0 |                 0 |       0 |       0 |         0 |        0 |       0 |      56014 | transaction | 
+[2026-12-11 05:48:36]    Koneksi nyata di PostgreSQL ke bench_db:
+      20
+number of clients: 300
+number of transactions actually processed: 181684
+number of failed transactions: 0 (0.000%)
+latency average = 48.854 ms
+tps = 6140.766192 (without initial connection time)
+
+[2026-12-11 05:48:56] Kesimpulan: tanpa pooler 300 client ditolak; lewat PgBouncer semua dilayani (antre sebentar).

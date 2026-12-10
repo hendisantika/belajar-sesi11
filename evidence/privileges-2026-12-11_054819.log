@@ -1,0 +1,14 @@
+=== Least Privilege Check (2026-12-11 05:48:19) ===
+stat | role         | expect | kasus                                                      | output
+PASS | app_journal  | ok     | SELECT akun                                                | 9
+PASS | app_journal  | ok     | INSERT jurnal (di-rollback)                                | 
+PASS | app_journal  | deny   | UPDATE ledger_entry (ledger append-only)                   | ERROR:  permission denied for table ledger_entry
+PASS | app_journal  | deny   | DELETE ledger_entry                                        | ERROR:  permission denied for table ledger_entry
+PASS | app_journal  | deny   | DDL: CREATE TABLE di skema journal                         | ERROR:  permission denied for schema journal
+PASS | app_journal  | deny   | DDL: DROP TABLE account                                    | ERROR:  must be owner of table account
+PASS | app_journal  | deny   | Ubah riwayat Flyway                                        | ERROR:  permission denied for table flyway_schema_history
+PASS | auditor_ro   | ok     | SELECT ledger (read-only)                                  | 1002
+PASS | auditor_ro   | deny   | INSERT akun                                                | ERROR:  permission denied for table account
+PASS | app_auth     | deny   | Konek ke journal_db (service lain)                         | psql: error: connection to server at "localhost" (::1), port 5432 fail
+
+HASIL: PASS - semua hak sesuai least privilege

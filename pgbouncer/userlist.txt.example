@@ -1,0 +1,14 @@
+# Format: "username" "password-hash"  (hash SCRAM sama persis dengan di PostgreSQL)
+"app_journal"     "SCRAM-SHA-256$4096:Xk2...$Ab9...:Qz1..."
+"app_auth"        "SCRAM-SHA-256$4096:Lm7...$Cd3...:Rt5..."
+"pgbouncer_admin" "SCRAM-SHA-256$4096:Pq8...$Ef4...:Uv6..."
+
+# File asli (pgbouncer/userlist.txt) DIBUAT OTOMATIS oleh ./scripts/gen-userlist.sh
+# dari PostgreSQL (dijalankan sebagai superuser):
+#   psql -U postgres -c "SELECT rolname, rolpassword FROM pg_authid
+#                        WHERE rolname IN ('app_journal','app_auth')"
+
+# Alternatif tanpa menyalin hash: auth_query
+#   auth_user  = pgbouncer_auth
+#   auth_query = SELECT usename, passwd FROM pg_shadow WHERE usename=$1
+# File ini berisi rahasia: permission 600, jangan di-commit (sudah ada di .gitignore).

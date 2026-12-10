@@ -1,0 +1,58 @@
+# journal-service: aplikasi -> PgBouncer (:6432), Flyway -> PostgreSQL langsung (:5432),
+# laporan -> read replica (:5433). Password dibaca dari ../.env (root repo lab).
+spring:
+  application:
+    name: journal-service
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://localhost:${PGBOUNCER_PORT:6432}/journal_db   # port PgBouncer
+    username: app_journal
+    password: ${DB_PASS:${APP_JOURNAL_PASS}}
+    hikari:
+      maximum-pool-size: 10        # per instance aplikasi
+      minimum-idle: 2
+      connection-timeout: 5000     # ms menunggu koneksi dari pool
+      max-lifetime: 1500000        # < server_lifetime PgBouncer (default 3600 s)
+      pool-name: journal-hikari
+
+  # PgBouncer lama (< 1.21) di transaction mode: matikan server-side prepared
+  #   url: jdbc:postgresql://localhost:${PGBOUNCER_PORT:6432}/journal_db?prepareThreshold=0
+
+  # Flyway: jalankan migrasi langsung ke PostgreSQL (5432), bukan lewat PgBouncer,
+  #   karena DDL + advisory lock butuh koneksi session. Pakai role owner terpisah.
+  flyway:
+    url: jdbc:postgresql://localhost:${PG_PRIMARY_PORT:5432}/journal_db
+    user: flyway_owner
+    password: ${FLYWAY_OWNER_PASS}
+    schemas: journal
+    default-schema: journal
+    create-schemas: true
+
+# Read replica untuk laporan (boleh tertinggal / stale). JANGAN dipakai untuk validasi
+# posting atau cek saldo sebelum transaksi -> itu selalu ke primary.
+report:
+  max-replica-lag-seconds: 30      # sesuai runbook: alert bila > 30 detik
+  datasource:
+    url: jdbc:postgresql://localhost:${PG_REPLICA_PORT:5433}/journal_db
+    username: auditor_ro
+    password: ${AUDITOR_RO_PASS}
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+      read-only: true
+      connection-timeout: 5000
+      pool-name: report-hikari
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

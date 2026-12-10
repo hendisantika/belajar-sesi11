@@ -1,0 +1,104 @@
+# Lab Sesi 11 - PostgreSQL Operations: Backup, Replication & PgBouncer
+#
+#   postgres          primary   -> localhost:5432 (Flyway, admin, pg_dump)
+#   postgres-replica  replica   -> localhost:5433 (read-only: laporan / auditor)
+#   pgbouncer         pooler    -> localhost:6432 (aplikasi konek ke sini, bukan 5432)
+#   postgres-restore  instance uji restore terisolasi -> localhost:5434 (profile "restore")
+#
+# Port host bisa diganti lewat .env (PG_PRIMARY_PORT, PG_REPLICA_PORT, PGBOUNCER_PORT, PG_RESTORE_PORT).
+# Jalankan lewat ./scripts/lab-up.sh (userlist.txt PgBouncer dibuat otomatis dari pg_authid).
+
+x-pg-secrets: &pg-secrets
+  POSTGRES_PASSWORD: ${PG_ADMIN_PASS:?PG_ADMIN_PASS belum di-set, salin .env.example ke .env}
+  FLYWAY_OWNER_PASS: ${FLYWAY_OWNER_PASS:?}
+  APP_JOURNAL_PASS: ${APP_JOURNAL_PASS:?}
+  APP_AUTH_PASS: ${APP_AUTH_PASS:?}
+  AUDITOR_RO_PASS: ${AUDITOR_RO_PASS:?}
+  REPLICATOR_PASS: ${REPLICATOR_PASS:?}
+  PGBOUNCER_ADMIN_PASS: ${PGBOUNCER_ADMIN_PASS:?}
+  PGBOUNCER_STATS_PASS: ${PGBOUNCER_STATS_PASS:?}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      <<: *pg-secrets
+      PGPASSWORD: ${PG_ADMIN_PASS}
+    command: [ "postgres",
+               "-c", "max_connections=100",
+               "-c", "shared_preload_libraries=pg_stat_statements",
+               "-c", "wal_level=replica",
+               "-c", "max_wal_senders=10",
+               "-c", "max_replication_slots=10" ]
+    # synchronous_standby_names sengaja TIDAK di-set di sini (default async), agar bisa
+    # diubah dengan ALTER SYSTEM lewat ./scripts/replication-mode.sh (-c menimpa ALTER SYSTEM).
+    ports: [ "${PG_PRIMARY_PORT:-5432}:5432" ]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/primary:/docker-entrypoint-initdb.d:ro
+      - ./sql:/sql:ro
+      - ./backups:/backups
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d journal_db" ]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  postgres-replica:
+    image: postgres:16-alpine
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PRIMARY_HOST: postgres
+      REPLICATOR_PASS: ${REPLICATOR_PASS:?}
+      PGPASSWORD: ${PG_ADMIN_PASS}
+    # cluster_name dipakai walreceiver sebagai application_name -> cocok dengan synchronous_standby_names
+    entrypoint: [ "/replica/entrypoint-replica.sh" ]
+    command: [ "postgres",
+               "-c", "cluster_name=replica1",
+               "-c", "hot_standby=on",
+               "-c", "hot_standby_feedback=on",
+               "-c", "shared_preload_libraries=pg_stat_statements" ]
+    ports: [ "${PG_REPLICA_PORT:-5433}:5432" ]
+    volumes:
+      - pgdata-replica:/var/lib/postgresql/data
+      - ./db/replica:/replica:ro
+      - ./sql:/sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d journal_db" ]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.1-p0     # pin ke tag versi tertentu di production
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: [ "${PGBOUNCER_PORT:-6432}:6432" ]  # aplikasi konek ke sini, bukan 5432
+    ulimits:
+      nofile: { soft: 4096, hard: 4096 }   # >= max_client_conn + koneksi server
+    volumes:
+      - ./pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+
+  # Instance kosong & terisolasi untuk uji restore (bukan production!)
+  postgres-restore:
+    image: postgres:16-alpine
+    profiles: [ "restore" ]
+    environment:
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASS}
+      PGPASSWORD: ${PG_ADMIN_PASS}
+    ports: [ "${PG_RESTORE_PORT:-5434}:5432" ]
+    volumes:
+      - ./backups:/backups:ro
+      - ./sql:/sql:ro
+    tmpfs: [ "/var/lib/postgresql/data" ]   # sekali pakai
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
+  pgdata-replica:

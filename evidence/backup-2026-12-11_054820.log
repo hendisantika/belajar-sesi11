@@ -1,0 +1,15 @@
+[2026-12-11 05:48:20] Backup journal_db -> backups/journal_db_2026-12-11_054820.dump
+[2026-12-11 05:48:20] Durasi backup : 0 detik
+[2026-12-11 05:48:20] Ukuran dump   :  32K
+[2026-12-11 05:48:20] SHA-256       : 405d9fa521f478c4e4bee4d2a00a07b9fa2243b4218d22d5289846c19bce0da7
+[2026-12-11 05:48:21] Isi arsip     : 45 objek (pg_restore -l)
+[2026-12-11 05:48:21] Manifest sumber (acuan verifikasi restore):
+    accounts = 9
+    journals = 501
+    ledger_lines = 1002
+    total_debit = 254250000.00
+    total_credit = 254250000.00
+    ledger_md5 = 6c4f8d804904b56d1b593eb04eca4a76
+[2026-12-11 05:48:21] Langkah berikut: kirim ke offsite (lihat iam/backup-writer-policy.json), contoh:
+[2026-12-11 05:48:21]     aws s3 cp backups/journal_db_2026-12-11_054820.dump s3://acme-accounting-backup/pg/journal_db_2026-12-11_054820.dump
+[2026-12-11 05:48:21] Lalu uji restore: ./scripts/restore-verify.sh backups/journal_db_2026-12-11_054820.dump
