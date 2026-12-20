@@ -73,7 +73,7 @@ services:
       retries: 60
 
   pgbouncer:
-    image: edoburu/pgbouncer:v1.26.1-p0     # pin ke tag versi tertentu di production
+    image: edoburu/pgbouncer:v1.26.2-p0     # pin ke tag versi tertentu di production
     depends_on:
       postgres: { condition: service_healthy }
     ports: [ "${PGBOUNCER_PORT:-6432}:6432" ]  # aplikasi konek ke sini, bukan 5432
